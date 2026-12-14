@@ -44,6 +44,37 @@
     .mark { width: 96px; height: 96px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.10)); }
     .word { font-weight: 600; font-size: 15px; letter-spacing: 0.42em; margin-right: -0.42em; }
 
+    /* Website menu: ERPNext, Fintech, About */
+    .menu {
+      position: fixed; top: 24px; left: 24px; z-index: 3;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      max-width: calc(100vw - 260px);
+    }
+    .menu .brand {
+      margin-right: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.28em; color: #111;
+    }
+    .menu a, .menu button {
+      padding: 9px 14px; border: 1px solid rgba(0,0,0,0.14); border-radius: 999px;
+      background: rgba(255,255,255,0.88); color: #111; text-decoration: none;
+      font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; backdrop-filter: blur(6px);
+    }
+    .menu a:hover, .menu button:hover, .menu a:focus-visible, .menu button:focus-visible {
+      background: #1d1d1f; color: #ffffff; outline: none;
+    }
+    .about {
+      position: fixed; top: 84px; left: 24px; z-index: 3; width: min(380px, calc(100vw - 48px));
+      padding: 20px 22px; background: #ffffff; border: 1px solid rgba(0,0,0,0.10); border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.08); line-height: 1.6; font-size: 14px; color: rgba(0,0,0,0.76);
+    }
+    .about[hidden] { display: none; }
+    .about h2 { margin: 0 32px 10px 0; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #111; }
+    .about p { margin: 0 0 10px; }
+    .about .close {
+      position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; padding: 0; cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; background: rgba(0,0,0,0.035); color: #111;
+    }
+
     /* Collapsed 2x2 rate box, top right; rest of page blank */
     .fx {
       position: fixed; top: 24px; right: 24px; z-index: 2; width: 360px; padding: 16px 18px;
@@ -149,7 +180,10 @@
     .alertstatus:empty { display: none; }
 
     @media (max-width: 560px) {
-      .fx { top: 14px; right: 14px; width: calc(100vw - 28px); max-height: calc(100vh - 28px); }
+      .menu { top: 14px; left: 14px; max-width: calc(100vw - 28px); }
+      .menu .brand { flex-basis: 100%; margin: 0 0 2px; }
+      .about { top: 118px; left: 14px; width: calc(100vw - 28px); }
+      .fx { top: 118px; right: 14px; width: calc(100vw - 28px); max-height: calc(100vh - 132px); }
       .fx.collapsed { width: 192px; height: 192px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -158,6 +192,21 @@
   </style>
 </head>
 <body>
+  <nav class="menu" aria-label="Website menu">
+    <span class="brand">TRANSACTOFIX</span>
+    <a href="https://erp.transactofix.com/login">ERPNext</a>
+    <button id="menuFintech" type="button">Fintech</button>
+    <button id="menuAbout" type="button" aria-expanded="false" aria-controls="aboutPanel">About</button>
+  </nav>
+
+  <section class="about" id="aboutPanel" hidden aria-label="About Transactofix">
+    <button class="close" id="aboutClose" type="button" aria-label="Close About">&times;</button>
+    <h2>About Transactofix</h2>
+    <p>Transactofix helps you know your best exchange rate before you send money. Compare the top money-transfer apps by the amount your recipient actually receives after fees.</p>
+    <p>Use the Fintech comparison for live rates and rate alerts, the free bank-to-ledger transaction matcher for reconciliation, and ERPNext login for business operations.</p>
+    <p>Transactofix compares providers; it does not send money itself yet. Always confirm the final rate and fee in the provider app before sending.</p>
+  </section>
+
   <aside class="fx collapsed" id="fx" aria-label="Exchange rate comparison">
     <div class="mini" id="mini" role="button" tabindex="0" aria-expanded="false" aria-label="Open exchange rate comparison">
       <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
@@ -396,6 +445,15 @@
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCollapsed(false); }
     });
     $("collapseBtn").addEventListener("click", function () { setCollapsed(true); });
+    function setAbout(open) {
+      $("aboutPanel").hidden = !open;
+      $("menuAbout").setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    $("menuFintech").addEventListener("click", function () { setAbout(false); setCollapsed(false); });
+    $("menuAbout").addEventListener("click", function () { setAbout($("aboutPanel").hidden); });
+    $("aboutClose").addEventListener("click", function () { setAbout(false); });
+    if (location.hash === "#about") setAbout(true);
+    if (location.hash === "#fintech") setCollapsed(false);
     $("from").addEventListener("change", update);
     $("to").addEventListener("change", update);
     $("amount").addEventListener("input", later);
