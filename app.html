@@ -12,9 +12,9 @@
     <div class="wrap">
       <a class="logo" href="index.html">Transacto<span>fix</span></a>
       <nav>
-        <a href="index.html#services">Services</a>
-        <a href="index.html#contact">Contact</a>
-        <a class="btn" href="index.html#contact">Get help</a>
+        <a href="index.html">Rate comparison</a>
+        <a href="app.html" aria-current="page">Transaction matcher</a>
+        <a class="btn" href="index.html">Know your best rate</a>
       </nav>
     </div>
   </header>
@@ -28,15 +28,15 @@
 
   <section style="padding-top:32px">
     <div class="wrap">
-      <div class="privacy">Your files never leave your computer. Everything is processed inside this browser tab and nothing is uploaded or stored.</div>
+      <div class="privacy">Your files never leave your computer. Everything is processed inside this browser tab and nothing is uploaded or stored. CSV only for now: in Excel, use <b>File &rarr; Save As &rarr; CSV</b> first. You can also drag and drop each file onto its box.</div>
 
       <div class="uploads">
-        <div class="panel">
+        <div class="panel" id="panelA">
           <h3>File A: bank statement (CSV)</h3>
           <input type="file" id="fileA" accept=".csv,text/csv">
           <div id="colsA"></div>
         </div>
-        <div class="panel">
+        <div class="panel" id="panelB">
           <h3>File B: ledger / cash book (CSV)</h3>
           <input type="file" id="fileB" accept=".csv,text/csv">
           <div id="colsB"></div>
@@ -77,6 +77,10 @@
 
       <div id="results" hidden>
         <div class="stats" id="stats"></div>
+        <div style="margin:0 0 14px;max-width:420px">
+          <label for="resultFilter">Search results</label>
+          <input id="resultFilter" type="search" placeholder="Type a name, reference or amount">
+        </div>
         <div class="tabs" id="tabs"></div>
         <div class="table-wrap" id="tableWrap"></div>
       </div>
@@ -84,7 +88,7 @@
   </section>
 
   <footer class="site">
-    <div class="wrap">&copy; <span id="year"></span> Transactofix &middot; <a href="index.html">Home</a></div>
+    <div class="wrap">&copy; <span id="year"></span> Transactofix &middot; <a href="index.html">Rate comparison</a> &middot; <a href="app.html">Transaction matcher</a></div>
   </footer>
 
   <script>
@@ -291,7 +295,9 @@
     function renderResults() {
       var r = lastResult;
       var diff = r.totalA - r.totalB;
+      var matchPct = Math.max(r.countA, r.countB) ? Math.round(r.pairs.length / Math.max(r.countA, r.countB) * 100) : 0;
       $("stats").innerHTML =
+        stat(matchPct + "%", "Matched (" + r.pairs.length + " of " + Math.max(r.countA, r.countB) + " lines)", matchPct === 100 ? "" : "warn") +
         stat(r.pairs.length, "Matched pairs", "") +
         stat(r.onlyA.length, "Only in bank", r.onlyA.length ? "bad" : "") +
         stat(r.onlyB.length, "Only in ledger", r.onlyB.length ? "bad" : "") +
@@ -321,7 +327,11 @@
         head = ["File", "Row", "Date", "Description", "Amount", "Times repeated"];
         rows = r.dups.map(function (d) { return [d.file, d.t.line, fmtDate(d.t.date), d.t.desc, n(d.t.amount), d.count]; });
       }
-      if (!rows.length) return '<div class="empty">Nothing here.</div>';
+      var filter = ($("resultFilter").value || "").trim().toLowerCase();
+      if (filter) rows = rows.filter(function (row) {
+        return row.map(function (c) { return c && c.num != null ? c.num.toFixed(2) : String(c); }).join(" ").toLowerCase().indexOf(filter) !== -1;
+      });
+      if (!rows.length) return '<div class="empty">' + (filter ? "No rows match your search." : "Nothing here.") + "</div>";
       return "<table><thead><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
         rows.map(function (row) {
           return "<tr>" + row.map(function (c) { return c && c.num != null ? '<td class="num">' + fmtAmt(c.num) + "</td>" : "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
@@ -358,6 +368,20 @@
     }
     $("fileA").addEventListener("change", function () { if (this.files[0]) loadFile("A", this.files[0]); });
     $("fileB").addEventListener("change", function () { if (this.files[0]) loadFile("B", this.files[0]); });
+    $("resultFilter").addEventListener("input", function () { if (lastResult) $("tableWrap").innerHTML = table(currentTab); });
+    [["A", "panelA"], ["B", "panelB"]].forEach(function (pair) {
+      var panel = $(pair[1]);
+      ["dragenter", "dragover"].forEach(function (ev) {
+        panel.addEventListener(ev, function (e) { e.preventDefault(); panel.classList.add("dragging"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        panel.addEventListener(ev, function (e) { e.preventDefault(); panel.classList.remove("dragging"); });
+      });
+      panel.addEventListener("drop", function (e) {
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadFile(pair[0], file);
+      });
+    });
     $("runBtn").addEventListener("click", run);
     $("exportBtn").addEventListener("click", exportCSV);
     $("sampleBtn").addEventListener("click", function () {

@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transactofix</title>
-  <meta name="description" content="Check the live mid-market exchange rate between any two currencies, so you know the best rate before you send or exchange money.">
+  <title>Transactofix — Know your best exchange rate</title>
+  <meta name="description" content="Compare the top money-transfer apps by the amount your recipient actually receives after fees, check the mid-market rate, and set a rate alert before you send money to India.">
+  <link rel="canonical" href="https://transactofix.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Transactofix — Know your best exchange rate">
+  <meta property="og:description" content="Top 10 money-transfer apps ranked by amount received after fees, plus a free bank-to-ledger transaction matcher.">
+  <meta property="og:url" content="https://transactofix.com/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%238a8a8a'/%3E%3Cpath d='M30 34h60' stroke='%23f4f4f2' stroke-width='9' stroke-linecap='square'/%3E%3Cpath d='M36 63l18 20 30-38' fill='none' stroke='%23f4f4f2' stroke-width='9' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E">
   <style>
     * { box-sizing: border-box; }
@@ -39,7 +44,7 @@
     .mark { width: 96px; height: 96px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.10)); }
     .word { font-weight: 600; font-size: 15px; letter-spacing: 0.42em; margin-right: -0.42em; }
 
-    /* Small rate box, top right */
+    /* Collapsed 2x2 rate box, top right; rest of page blank */
     .fx {
       position: fixed; top: 24px; right: 24px; z-index: 2; width: 360px; padding: 16px 18px;
       background: #ffffff;
@@ -47,7 +52,31 @@
       box-shadow: 0 14px 34px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
       backdrop-filter: blur(6px);
       max-height: calc(100vh - 48px); overflow-y: auto;
+      transition: width 0.25s ease, height 0.25s ease;
     }
+    .fx.collapsed {
+      width: 192px; height: 192px; padding: 14px; overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column;
+    }
+    .fx.collapsed .fx-body { display: none; }
+    .fx:not(.collapsed) .mini { display: none; }
+    .mini { flex: 1; display: flex; flex-direction: column; }
+    .mini .mark { width: 38px; height: 38px; filter: none; }
+    .mini .brand { margin-top: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.28em; }
+    .mini .tag { margin-top: 3px; font-size: 11px; color: rgba(0,0,0,0.62); }
+    .mini .bestline { margin-top: auto; font-size: 12px; line-height: 1.45; color: rgba(0,0,0,0.72); }
+    .mini .bestline b { display: block; font-size: 15px; color: #111; }
+    .mini .open { margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+    .fx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .fx-head h1 { flex: 1; }
+    .toggle {
+      flex: none; width: 28px; height: 28px; padding: 0; cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.15); border-radius: 8px;
+      background: rgba(0,0,0,0.035); color: #111; font-size: 15px; line-height: 1;
+    }
+    .toggle:hover { background: #1d1d1f; color: #ffffff; }
+    .matcherlink { margin-top: 12px; font-size: 11px; line-height: 1.55; color: rgba(0,0,0,0.62); }
+    .matcherlink a { color: rgba(0,0,0,0.82); font-weight: 700; }
     .fx h1 { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; white-space: nowrap; text-transform: uppercase; color: rgba(0,0,0,0.85); }
     .pair { display: grid; grid-template-columns: 1.1fr 1fr auto 1fr; gap: 8px; align-items: center; }
     .pair span { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(0,0,0,0.62); }
@@ -90,10 +119,31 @@
     .meta a { color: rgba(0,0,0,0.75); }
     .err { color: #b42318; font-size: 12px; font-weight: 600; padding: 8px 0; }
 
+    .swap {
+      width: 32px; height: 36px; padding: 0; cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.15); border-radius: 9px;
+      background: rgba(0,0,0,0.035); color: #111; font-size: 16px; line-height: 1;
+    }
+    .swap:hover { background: #1d1d1f; color: #ffffff; }
+    .summary { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.045); font-size: 12px; line-height: 1.5; color: rgba(0,0,0,0.78); }
+    .summary:empty { display: none; }
+    .summary b { color: #111; }
+    .diff { display: block; font-size: 10px; color: rgba(0,0,0,0.55); white-space: nowrap; }
+    .alertbox { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.08); }
+    .alertbox h2 { margin: 0 0 8px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(0,0,0,0.6); }
+    .alertrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .alertrow button, .sharebtn {
+      padding: 9px 13px; cursor: pointer; border: 0; border-radius: 9px;
+      background: #1d1d1f; color: #ffffff; font: inherit; font-size: 12px; font-weight: 700;
+    }
+    .alertrow button:hover, .sharebtn:hover { background: #000000; }
+    .sharebtn { margin-top: 10px; width: 100%; background: rgba(0,0,0,0.06); color: #111; }
+    .alertstatus { margin-top: 8px; font-size: 11px; line-height: 1.5; color: rgba(0,0,0,0.68); }
+    .alertstatus:empty { display: none; }
+
     @media (max-width: 560px) {
-      body { overflow: auto; }
-      .fx { position: relative; top: auto; right: auto; margin: 14px; width: auto; max-height: none; }
-      .logo { position: static; padding: 60px 0 80px; }
+      .fx { top: 14px; right: 14px; width: calc(100vw - 28px); max-height: calc(100vh - 28px); }
+      .fx.collapsed { width: 192px; height: 192px; }
     }
     @media (prefers-reduced-motion: reduce) {
       body::before, .shine-text { animation: none; }
@@ -101,27 +151,50 @@
   </style>
 </head>
 <body>
-  <div class="logo" role="img" aria-label="Transactofix">
-    <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
-      <rect x="5" y="5" width="110" height="110" rx="24" fill="none" stroke="#2a2a2a" stroke-width="4"/>
-      <path d="M30 34h60" stroke="#2a2a2a" stroke-width="9" stroke-linecap="square"/>
-      <path d="M36 63l18 20 30-38" fill="none" stroke="#2a2a2a" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/>
-    </svg>
-    <div class="word shine-text">TRANSACTOFIX</div>
-  </div>
-
-  <aside class="fx" aria-label="Exchange rate comparison">
-    <h1>Know your best exchange rate</h1>
-    <div class="pair">
-      <input class="amt" id="amount" type="number" min="1" step="any" value="1000" inputmode="decimal" aria-label="Amount to send">
-      <select id="from" aria-label="Select currency"></select>
-      <span>to</span>
-      <select id="to" aria-label="Currency"></select>
+  <aside class="fx collapsed" id="fx" aria-label="Exchange rate comparison">
+    <div class="mini" id="mini" role="button" tabindex="0" aria-expanded="false" aria-label="Open exchange rate comparison">
+      <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="5" y="5" width="110" height="110" rx="24" fill="none" stroke="#2a2a2a" stroke-width="4"/>
+        <path d="M30 34h60" stroke="#2a2a2a" stroke-width="9" stroke-linecap="square"/>
+        <path d="M36 63l18 20 30-38" fill="none" stroke="#2a2a2a" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/>
+      </svg>
+      <div class="brand">TRANSACTOFIX</div>
+      <div class="tag">Know your best rate</div>
+      <div class="bestline" id="miniBest">Checking best rate&hellip;</div>
+      <div class="open">Tap to compare &#9662;</div>
     </div>
-    <div class="google"><span>Google (mid-market) rate</span><b id="mid">&hellip;</b></div>
-    <div class="best">Top 10 apps for you</div>
-    <ol class="list" id="list" aria-live="polite"></ol>
-    <div class="meta" id="meta"></div>
+
+    <div class="fx-body">
+      <div class="fx-head">
+        <h1>Know your best exchange rate</h1>
+        <button class="toggle" id="collapseBtn" type="button" aria-label="Collapse comparison" title="Collapse">&#9652;</button>
+      </div>
+      <div class="pair">
+        <input class="amt" id="amount" type="number" min="1" step="any" value="1000" inputmode="decimal" aria-label="Amount to send">
+        <select id="from" aria-label="Currency you send"></select>
+        <button class="swap" id="swap" type="button" aria-label="Swap currencies" title="Swap currencies">&#8646;</button>
+        <select id="to" aria-label="Currency recipient receives"></select>
+      </div>
+      <div class="google"><span>Google (mid-market) rate</span><b id="mid">&hellip;</b></div>
+      <div class="best">Top 10 apps for you</div>
+      <ol class="list" id="list" aria-live="polite"></ol>
+      <div class="summary" id="summary" aria-live="polite"></div>
+      <div class="alertbox">
+        <h2>Rate alert on this device</h2>
+        <div class="alertrow">
+          <input class="amt" id="alertRate" type="number" min="0" step="any" inputmode="decimal" aria-label="Alert me at or above this rate" placeholder="Alert at rate, e.g. 101">
+          <button id="alertBtn" type="button">Set alert</button>
+        </div>
+        <div class="alertstatus" id="alertStatus" aria-live="polite"></div>
+        <button class="sharebtn" id="shareBtn" type="button">Copy link to this comparison</button>
+      </div>
+      <div class="matcherlink">
+        Transactofix compares providers; it does not send money itself yet.
+        Always confirm the final rate and fee in the provider app before sending.
+        Also try the free <a href="app.html">bank-to-ledger transaction matcher</a>.
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
   </aside>
 
   <script>
@@ -179,7 +252,35 @@
       var html = '<optgroup label="Popular">' + popular.map(opt).join("") + "</optgroup>" +
                  '<optgroup label="All currencies">' + rest.map(opt).join("") + "</optgroup>";
       $("from").innerHTML = html; $("to").innerHTML = html;
-      $("from").value = "EUR"; $("to").value = "INR";
+      var params = new URLSearchParams(location.search);
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("transactofix:last") || "{}"); } catch (e) { saved = {}; }
+      var from = (params.get("from") || saved.from || "EUR").toUpperCase();
+      var to = (params.get("to") || saved.to || "INR").toUpperCase();
+      var amount = parseFloat(params.get("amount") || saved.amount);
+      $("from").value = codes.indexOf(from) !== -1 ? from : "EUR";
+      $("to").value = codes.indexOf(to) !== -1 ? to : "INR";
+      if (amount > 0) $("amount").value = amount;
+      showAlert();
+      if (params.get("amount") || params.get("from") || params.get("to")) setCollapsed(false);
+    }
+    function saveState(from, to, amount) {
+      try { localStorage.setItem("transactofix:last", JSON.stringify({ from: from, to: to, amount: amount })); } catch (e) {}
+    }
+    function getAlert() {
+      try { return JSON.parse(localStorage.getItem("transactofix:alert") || "null"); } catch (e) { return null; }
+    }
+    function showAlert(bestRate) {
+      var a = getAlert(), el = $("alertStatus");
+      if (!a || !(a.rate > 0)) { el.textContent = ""; return; }
+      var pair = a.from + " to " + a.to;
+      if (bestRate && a.from === $("from").value && a.to === $("to").value) {
+        el.innerHTML = bestRate >= a.rate
+          ? "<b>Alert reached:</b> best rate " + rateFmt(bestRate) + " is at or above your " + rateFmt(a.rate) + " for " + esc(pair) + "."
+          : "Alert set for " + esc(pair) + " at " + rateFmt(a.rate) + ". Best now: " + rateFmt(bestRate) + ".";
+      } else {
+        el.textContent = "Alert set for " + pair + " at " + rateFmt(a.rate) + ". It is checked when you open this page on this device.";
+      }
     }
     function opt(c) { return '<option value="' + c + '">' + c + "</option>"; }
 
@@ -188,8 +289,9 @@
       var from = $("from").value, to = $("to").value;
       var amount = Math.round(parseFloat($("amount").value) * 100) / 100;
       if (!from || !to) return;
-      if (!(amount > 0)) { $("list").innerHTML = '<li class="err">Enter an amount to compare.</li>'; return; }
-      if (from === to) { $("mid").textContent = "1 " + from + " = 1 " + to; $("list").innerHTML = '<li class="err">Pick two different currencies.</li>'; $("meta").textContent = ""; return; }
+      if (!(amount > 0)) { $("list").innerHTML = '<li class="err">Enter an amount to compare.</li>'; $("summary").textContent = ""; return; }
+      if (from === to) { $("mid").textContent = "1 " + from + " = 1 " + to; $("list").innerHTML = '<li class="err">Pick two different currencies.</li>'; $("summary").textContent = ""; $("meta").textContent = ""; return; }
+      saveState(from, to, amount);
       $("list").innerHTML = '<li><span></span><span>Checking apps&hellip;</span><span></span></li>';
 
       var wiseP = getQuotes(from, to, amount).catch(function () { return null; });
@@ -220,16 +322,30 @@
         return (mid ? Promise.resolve(mid) : getMid(from).then(function (m) { return m.rates[to]; })).then(function (m) {
           if (my !== seq) return;
           $("mid").textContent = "1 " + from + " = " + rateFmt(m) + " " + to;
-          if (!top.length) { $("list").innerHTML = '<li class="err">No app quotes for this pair yet.</li>'; }
+          if (!top.length) { $("list").innerHTML = '<li class="err">No app quotes for this pair yet.</li>'; $("summary").textContent = ""; showAlert(); }
           else {
+            var bestGet = top[0].get;
             $("list").innerHTML = top.map(function (p, i) {
               var name = p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' + esc(p.name) + '</a>' : esc(p.name);
               var feeTxt = p.feeUnknown ? "fee in app" : "Fee " + money(p.fee, from);
               var when = p.checked ? " &middot; " + ago(p.checked) : "";
+              var diff = p.get >= bestGet - 0.005
+                ? '<span class="diff">best amount</span>'
+                : '<span class="diff">-' + money(bestGet - p.get, to) + ' vs best</span>';
               return '<li' + (p.pinned ? ' class="pin"' : '') + '><span class="n">' + p.rank + '</span>' +
                 '<span class="who"><b>' + name + '</b>Rate ' + rateFmt(p.rate) + ' &middot; ' + feeTxt + when + refBtn(p.name) + '</span>' +
-                '<span class="get"><b>' + money(p.get, to) + '</b>they receive</span></li>';
+                '<span class="get"><b>' + money(p.get, to) + '</b>they receive' + diff + '</span></li>';
             }).join("");
+            var tenth = top[Math.min(9, top.length - 1)];
+            var midGet = amount * m;
+            $("summary").innerHTML = "<b>" + esc(top[0].name) + "</b> gives <b>" + money(bestGet, to) + "</b> for " +
+              money(amount, from) + ". That is <b>" + money(Math.abs(bestGet - tenth.get), to) + "</b> " +
+              (bestGet >= tenth.get ? "more" : "less") + " than #" + tenth.rank +
+              " and <b>" + money(Math.abs(bestGet - midGet), to) + "</b> " +
+              (bestGet >= midGet ? "above" : "below") + " the mid-market amount before provider fees.";
+            showAlert(top[0].rate);
+            $("miniBest").innerHTML = "<b>" + esc(top[0].name) + " " + rateFmt(top[0].rate) + "</b>" +
+              money(amount, from) + " &rarr; " + money(bestGet, to);
           }
           $("meta").innerHTML = "Ranked by amount received after fees. Quotes from " +
             '<a href="https://wise.com/gb/compare/" target="_blank" rel="noopener">Wise comparison</a>' +
@@ -259,9 +375,40 @@
     getMid("EUR").then(function (j) { fill(Object.keys(j.rates)); update(); })
       .catch(function () { fill(POPULAR); update(); });
 
+    function setCollapsed(collapsed) {
+      $("fx").classList.toggle("collapsed", collapsed);
+      $("mini").setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+    $("mini").addEventListener("click", function () { setCollapsed(false); });
+    $("mini").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCollapsed(false); }
+    });
+    $("collapseBtn").addEventListener("click", function () { setCollapsed(true); });
     $("from").addEventListener("change", update);
     $("to").addEventListener("change", update);
     $("amount").addEventListener("input", later);
+    $("swap").addEventListener("click", function () {
+      var from = $("from").value;
+      $("from").value = $("to").value;
+      $("to").value = from;
+      update();
+    });
+    $("alertBtn").addEventListener("click", function () {
+      var rate = parseFloat($("alertRate").value);
+      if (!(rate > 0)) { $("alertStatus").textContent = "Enter the rate you want, for example 101."; return; }
+      try {
+        localStorage.setItem("transactofix:alert", JSON.stringify({ from: $("from").value, to: $("to").value, rate: rate }));
+      } catch (e) {}
+      $("alertStatus").textContent = "Alert set for " + $("from").value + " to " + $("to").value + " at " + rateFmt(rate) + ". It is checked when you open this page on this device; email alerts need the backend in the roadmap.";
+      update();
+    });
+    $("shareBtn").addEventListener("click", function () {
+      var url = location.origin + location.pathname + "?amount=" + encodeURIComponent($("amount").value) +
+        "&from=" + encodeURIComponent($("from").value) + "&to=" + encodeURIComponent($("to").value);
+      function done() { $("shareBtn").textContent = "Link copied"; setTimeout(function () { $("shareBtn").textContent = "Copy link to this comparison"; }, 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy this link:", url); });
+      else prompt("Copy this link:", url);
+    });
   })();
   </script>
 </body>
