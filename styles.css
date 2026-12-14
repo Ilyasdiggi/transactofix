@@ -93,7 +93,9 @@ footer.site a { color: #d6e2ee; }
 .tool-head { background: var(--navy); color: var(--white); padding: 40px 0; }
 .tool-head h1 { margin: 0 0 6px; font-size: 1.9rem; }
 .tool-head p { margin: 0; color: #d6e2ee; }
+nav a[aria-current="page"] { color: var(--teal-dark); font-weight: 700; }
 .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.panel.dragging { border-color: var(--teal); background: #e8f6f4; outline: 2px dashed var(--teal); outline-offset: -8px; }
 .panel h3 { margin: 0 0 10px; color: var(--navy); font-size: 1.05rem; }
 .uploads { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
 .settings { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 20px; }
