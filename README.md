@@ -11,7 +11,8 @@ safeguarding. See `docs/own-application.md` for the phased plan.
 
 ## What is live
 
-- `index.html` — rate comparison. Pick an amount and currency pair
+- `index.html` — rate comparison in a small collapsed 2×2 box at the
+  top-right of an otherwise blank page; click it to expand. Pick an amount and currency pair
   (default EUR 1,000 to INR) and see the mid-market rate plus the top 10
   apps ranked by **amount received after fees**, with the difference versus
   the best result, a swap button, a shareable link
