@@ -1,6 +1,6 @@
 {
   "about": "Rates read from each provider's public website by the Transactofix scheduled check (3 times a day). fee is in the sending currency; null means unknown.",
-  "updated": "2026-12-29T15:57:36Z",
+  "updated": "2026-12-29T23:55:49Z",
   "pairs": {
     "EUR-INR": [
       {
@@ -8,15 +8,15 @@
         "rate": 100.11,
         "fee": 0,
         "feeNote": "Zero transfer fee",
-        "checked": "2026-12-29T15:57:34Z",
+        "checked": "2026-12-29T23:55:48Z",
         "source": "https://scopex.com/send-money/ireland-to-india/"
       },
       {
         "name": "Aspora",
-        "rate": 99.79,
+        "rate": 99.45,
         "fee": 3,
         "feeNote": "About 3 EUR, exact fee shown in app; first transfer free",
-        "checked": "2026-12-29T15:57:29Z",
+        "checked": "2026-12-29T23:55:45Z",
         "source": "https://www.aspora.com/live-currency-rates/eur-to-inr"
       }
     ],
@@ -26,25 +26,25 @@
         "rate": 93.76,
         "fee": 0,
         "feeNote": "Zero transfer fee",
-        "checked": "2026-12-29T15:57:35Z",
+        "checked": "2026-12-29T23:55:49Z",
         "source": "https://scopex.com/send-money/us-to-india/"
       },
       {
         "name": "Aspora",
-        "rate": 93.64,
+        "rate": 93.57,
         "fee": 2.99,
         "feeNote": "Flat 2.99 USD",
-        "checked": "2026-12-29T15:57:33Z",
+        "checked": "2026-12-29T23:55:48Z",
         "source": "https://www.aspora.com/live-currency-rates/usd-to-inr"
       }
     ],
     "GBP-INR": [
       {
         "name": "Aspora",
-        "rate": 119.64,
+        "rate": 119.13,
         "fee": 3,
         "feeNote": "Flat 3 GBP; first transfer free",
-        "checked": "2026-12-29T15:57:31Z",
+        "checked": "2026-12-29T23:55:46Z",
         "source": "https://www.aspora.com/live-currency-rates/gbp-to-inr"
       }
     ]
