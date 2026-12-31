@@ -273,3 +273,7 @@ checked_utc,pair,provider,rate,fee,source
 2026-12-31T00:00:48Z,USD-INR,Aspora,93.68,2.99,https://www.aspora.com/live-currency-rates/usd-to-inr
 2026-12-31T00:00:48Z,EUR-INR,Scopex,100.11,0,https://scopex.com/send-money/ireland-to-india/
 2026-12-31T00:00:49Z,USD-INR,Scopex,93.76,0,https://scopex.com/send-money/us-to-india/
+2026-12-31T15:44:08Z,EUR-INR,Aspora,98.89,3,https://www.aspora.com/live-currency-rates/eur-to-inr
+2026-12-31T15:44:09Z,GBP-INR,Aspora,118.95,3,https://www.aspora.com/live-currency-rates/gbp-to-inr
+2026-12-31T15:44:11Z,USD-INR,Aspora,93.62,2.99,https://www.aspora.com/live-currency-rates/usd-to-inr
+2026-12-31T15:44:12Z,USD-INR,Scopex,93.76,0,https://scopex.com/send-money/us-to-india/
